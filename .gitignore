@@ -46,3 +46,18 @@ build/
 *.rar
 hs_err_pid*
 replay_pid*
+# Local secrets and configuration
+mysql-root-password.txt
+**/application-local.properties
+
+# Local backup files
+*.backup
+*.local-backup
+*.login-backup
+
+# Security backup folders
+/careerforge-ai-security-backup/
+/careerforge-security-backup/
+
+# Local project notes/data
+careerforge_imp.txt

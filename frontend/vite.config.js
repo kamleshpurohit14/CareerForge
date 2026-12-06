@@ -2,6 +2,6 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  base: '/CareerForge/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/CareerForge/' : '/',
   plugins: [react()],
 })

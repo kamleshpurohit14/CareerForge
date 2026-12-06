@@ -1,4 +1,4 @@
 ﻿User-agent: *
 Allow: /
 
-Sitemap: https://kamleshpurohit14.github.io/CareerForge/sitemap.xml
+Sitemap: https://career-forge-rose-three.vercel.app/sitemap.xml

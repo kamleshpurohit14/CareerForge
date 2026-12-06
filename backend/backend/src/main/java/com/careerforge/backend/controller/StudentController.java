@@ -4,7 +4,6 @@ import com.careerforge.backend.entity.Student;
 import com.careerforge.backend.service.ProfilePhotoService;
 import com.careerforge.backend.service.StudentService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -15,11 +14,15 @@ import java.util.List;
 @RequestMapping("/api/students")
 public class StudentController {
 
-    @Autowired
-    private StudentService studentService;
+    private final StudentService studentService;
+    private final ProfilePhotoService profilePhotoService;
 
-    @Autowired
-    private ProfilePhotoService profilePhotoService;
+    public StudentController(
+            StudentService studentService,
+            ProfilePhotoService profilePhotoService) {
+        this.studentService = studentService;
+        this.profilePhotoService = profilePhotoService;
+    }
 
     @PostMapping
     public Student addStudent(@Valid @RequestBody Student student) {
@@ -42,7 +45,9 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public Student updateStudent(@PathVariable Long id, @Valid @RequestBody Student student) {
+    public Student updateStudent(
+            @PathVariable Long id,
+            @Valid @RequestBody Student student) {
         return studentService.updateStudent(id, student);
     }
 

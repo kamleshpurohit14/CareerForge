@@ -322,7 +322,15 @@ function Profile() {
        * Keep the saved email synchronized.
        * Dashboard uses this email to load the student.
        */
-      localStorage.setItem('email', student.email)
+      const currentEmail = localStorage.getItem('email') || ''
+
+      if (currentEmail.toLowerCase() !== student.email.toLowerCase()) {
+        const authData = await api.updateEmail(student.email)
+
+        localStorage.setItem('token', authData.token)
+        localStorage.setItem('email', authData.email)
+        localStorage.setItem('role', authData.role)
+      }
 
       navigate('/dashboard')
     } catch (err) {

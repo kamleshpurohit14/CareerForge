@@ -2,10 +2,11 @@ package com.careerforge.backend.service;
 
 import com.careerforge.backend.entity.Education;
 import com.careerforge.backend.entity.Student;
+import com.careerforge.backend.entity.User;
 import com.careerforge.backend.repository.EducationRepository;
-import com.careerforge.backend.repository.StudentRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,53 +14,88 @@ import java.util.Optional;
 @Service
 public class EducationService {
 
-    @Autowired
-    private EducationRepository educationRepository;
+    private final EducationRepository educationRepository;
+    private final StudentAccessService studentAccessService;
 
-    @Autowired
-    private StudentRepository studentRepository;
+    public EducationService(
+            EducationRepository educationRepository,
+            StudentAccessService studentAccessService) {
+        this.educationRepository = educationRepository;
+        this.studentAccessService = studentAccessService;
+    }
 
+    @Transactional
     public Education createEducation(Long studentId, Education education) {
+        Student student =
+                studentAccessService.requireStudentAccess(studentId);
 
-        Optional<Student> studentOptional = studentRepository.findById(studentId);
-
-        if (studentOptional.isPresent()) {
-            education.setStudent(studentOptional.get());
-            return educationRepository.save(education);
-        }
-
-        return null;
+        education.setStudent(student);
+        return educationRepository.save(education);
     }
 
     public List<Education> getAllEducation() {
+        User currentUser = studentAccessService.getCurrentUser();
+
+        if (currentUser.getRole() != User.Role.ADMIN) {
+            throw new AccessDeniedException(
+                    "Only admins can access all education records"
+            );
+        }
+
         return educationRepository.findAll();
     }
 
     public Optional<Education> getEducationById(Long id) {
-        return educationRepository.findById(id);
-    }
-
-    public Education updateEducation(Long id, Education educationDetails) {
-
         Optional<Education> optionalEducation =
                 educationRepository.findById(id);
 
-        if (optionalEducation.isPresent()) {
+        optionalEducation.ifPresent(education ->
+                studentAccessService.requireStudentAccess(
+                        education.getStudent().getId()
+                )
+        );
 
-            Education education = optionalEducation.get();
-
-            education.setDegree(educationDetails.getDegree());
-            education.setInstitution(educationDetails.getInstitution());
-            education.setSpecialization(educationDetails.getSpecialization());
-            education.setPassingYear(educationDetails.getPassingYear());
-
-            return educationRepository.save(education);
-        }
-
-        return null;
+        return optionalEducation;
     }
 
+    @Transactional
+    public Education updateEducation(Long id, Education educationDetails) {
+        Optional<Education> optionalEducation =
+                educationRepository.findById(id);
+
+        if (optionalEducation.isEmpty()) {
+            return null;
+        }
+
+        Education education = optionalEducation.get();
+
+        studentAccessService.requireStudentAccess(
+                education.getStudent().getId()
+        );
+
+        education.setDegree(educationDetails.getDegree());
+        education.setInstitution(educationDetails.getInstitution());
+        education.setSpecialization(educationDetails.getSpecialization());
+        education.setPassingYear(educationDetails.getPassingYear());
+
+        return educationRepository.save(education);
+    }
+
+    @Transactional
     public void deleteEducation(Long id) {
-        educationRepository.deleteById(id);
+        Optional<Education> optionalEducation =
+                educationRepository.findById(id);
+
+        if (optionalEducation.isEmpty()) {
+            return;
+        }
+
+        Education education = optionalEducation.get();
+
+        studentAccessService.requireStudentAccess(
+                education.getStudent().getId()
+        );
+
+        educationRepository.delete(education);
     }
 }

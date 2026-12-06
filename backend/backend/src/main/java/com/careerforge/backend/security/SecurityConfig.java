@@ -45,7 +45,8 @@ public class SecurityConfig {
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/auth/**",
+                                "/api/auth/register",
+                                "/api/auth/login",
                                 "/uploads/**",
                                 "/error"
                         ).permitAll()
@@ -89,3 +90,4 @@ public class SecurityConfig {
         return source;
     }
 }
+

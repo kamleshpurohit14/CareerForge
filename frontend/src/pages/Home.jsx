@@ -363,22 +363,21 @@ function Home() {
           </div>
 
 
-          <div className="footer-column">
-            <h4>Connect</h4>
-
-            <span>GitHub</span>
-            <span>LinkedIn</span>
-            <span>Contact</span>
+          <div className="footer-column footer-connect">
+            <h4>Let’s Connect</h4>
+            <a href="https://github.com/kamleshpurohit14" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/kamlesh-purohit-749245350/" target="_blank" rel="noreferrer">LinkedIn</a>
+            <a href="https://kamleshpurohit14.github.io/new-portfolio/" target="_blank" rel="noreferrer">Portfolio</a>
+            <a href="mailto:kamleshpurohit034@gmail.com">Email Me</a>
           </div>
 
         </div>
 
 
         <div className="footer-bottom">
-          <span>© 2026 CareerForge</span>
-
+          <span>&copy; 2026 CareerForge</span>
           <span>
-            Build your future, one step at a time.
+            Designed &amp; Developed by Kamlesh Purohit · Build your future, one step at a time.
           </span>
         </div>
 

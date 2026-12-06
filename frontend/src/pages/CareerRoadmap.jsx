@@ -1,47 +1,51 @@
-
 import { useEffect, useState } from 'react';
+
+async function fetchRoadmap() {
+  const token = localStorage.getItem('token');
+
+  if (!token) {
+    throw new Error('Please log in to view your career roadmap.');
+  }
+
+  const response = await fetch(
+    'http://localhost:8080/api/roadmap?careerGoal=Software%20Developer',
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to load roadmap (${response.status}).`);
+  }
+
+  return response.json();
+}
 
 function CareerRoadmap() {
   const [roadmap, setRoadmap] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchRoadmap = async () => {
-    setLoading(true);
-    setError('');
-
-    try {
-      const token = localStorage.getItem('token');
-
-      if (!token) {
-        throw new Error('Please log in to view your career roadmap.');
-      }
-
-      const response = await fetch(
-        'http://localhost:8080/api/roadmap?careerGoal=Software%20Developer',
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error(`Failed to load roadmap (${response.status}).`);
-      }
-
-      const data = await response.json();
-      setRoadmap(data);
-    } catch (err) {
-      setError(err.message || 'Something went wrong.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchRoadmap();
+    let isActive = true;
+
+    fetchRoadmap()
+      .then((data) => {
+        if (isActive) setRoadmap(data);
+      })
+      .catch((err) => {
+        if (isActive) setError(err.message || 'Something went wrong.');
+      })
+      .finally(() => {
+        if (isActive) setLoading(false);
+      });
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const styles = {

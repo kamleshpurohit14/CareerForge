@@ -2,10 +2,7 @@ package com.careerforge.backend.service;
 
 import com.careerforge.backend.entity.CareerAssessment;
 import com.careerforge.backend.entity.Student;
-import com.careerforge.backend.exception.StudentNotFoundException;
 import com.careerforge.backend.repository.CareerAssessmentRepository;
-import com.careerforge.backend.repository.StudentRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -13,28 +10,31 @@ import java.util.Optional;
 @Service
 public class CareerAssessmentService {
 
-    @Autowired
-    private CareerAssessmentRepository careerAssessmentRepository;
+    private final CareerAssessmentRepository careerAssessmentRepository;
+    private final StudentAccessService studentAccessService;
 
-    @Autowired
-    private StudentRepository studentRepository;
+    public CareerAssessmentService(
+            CareerAssessmentRepository careerAssessmentRepository,
+            StudentAccessService studentAccessService) {
+        this.careerAssessmentRepository = careerAssessmentRepository;
+        this.studentAccessService = studentAccessService;
+    }
 
     public CareerAssessment createAssessment(
             Long studentId,
             CareerAssessment assessment) {
 
-        Student student = studentRepository.findById(studentId)
-                .orElseThrow(() -> new StudentNotFoundException(
-                        "Student not found with id: " + studentId
-                ));
+        Student student = studentAccessService.requireStudentAccess(studentId);
 
+        assessment.setId(null);
         assessment.setStudent(student);
 
         return careerAssessmentRepository.save(assessment);
     }
 
-    public Optional<CareerAssessment> getAssessmentByStudentId(
-            Long studentId) {
+    public Optional<CareerAssessment> getAssessmentByStudentId(Long studentId) {
+
+        studentAccessService.requireStudentAccess(studentId);
 
         return careerAssessmentRepository.findByStudentId(studentId);
     }
@@ -42,6 +42,8 @@ public class CareerAssessmentService {
     public CareerAssessment updateAssessment(
             Long studentId,
             CareerAssessment assessmentDetails) {
+
+        studentAccessService.requireStudentAccess(studentId);
 
         CareerAssessment assessment =
                 careerAssessmentRepository.findByStudentId(studentId)
@@ -51,52 +53,24 @@ public class CareerAssessmentService {
             return null;
         }
 
-        // Existing assessment fields
-        assessment.setInterests(
-                assessmentDetails.getInterests()
-        );
+        assessment.setInterests(assessmentDetails.getInterests());
+        assessment.setPreferredDomain(assessmentDetails.getPreferredDomain());
+        assessment.setExperienceLevel(assessmentDetails.getExperienceLevel());
+        assessment.setPreferredRole(assessmentDetails.getPreferredRole());
+        assessment.setAssessmentScore(assessmentDetails.getAssessmentScore());
 
-        assessment.setPreferredDomain(
-                assessmentDetails.getPreferredDomain()
-        );
-
-        assessment.setExperienceLevel(
-                assessmentDetails.getExperienceLevel()
-        );
-
-        assessment.setPreferredRole(
-                assessmentDetails.getPreferredRole()
-        );
-
-        assessment.setAssessmentScore(
-                assessmentDetails.getAssessmentScore()
-        );
-
-        // New assessment data
-        assessment.setAnswersJson(
-                assessmentDetails.getAnswersJson()
-        );
-
-        assessment.setCareerSignalsJson(
-                assessmentDetails.getCareerSignalsJson()
-        );
-
-        assessment.setWorkingStyleJson(
-                assessmentDetails.getWorkingStyleJson()
-        );
-
-        assessment.setCareerPrioritiesJson(
-                assessmentDetails.getCareerPrioritiesJson()
-        );
-
-        assessment.setScenarioSignalsJson(
-                assessmentDetails.getScenarioSignalsJson()
-        );
+        assessment.setAnswersJson(assessmentDetails.getAnswersJson());
+        assessment.setCareerSignalsJson(assessmentDetails.getCareerSignalsJson());
+        assessment.setWorkingStyleJson(assessmentDetails.getWorkingStyleJson());
+        assessment.setCareerPrioritiesJson(assessmentDetails.getCareerPrioritiesJson());
+        assessment.setScenarioSignalsJson(assessmentDetails.getScenarioSignalsJson());
 
         return careerAssessmentRepository.save(assessment);
     }
 
     public void deleteAssessment(Long studentId) {
+
+        studentAccessService.requireStudentAccess(studentId);
 
         CareerAssessment assessment =
                 careerAssessmentRepository.findByStudentId(studentId)

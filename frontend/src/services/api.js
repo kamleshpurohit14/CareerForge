@@ -20,6 +20,26 @@ export const api = {
     return data
   },
 
+  updateEmail: async (newEmail) => {
+    const token = localStorage.getItem('token')
+
+    const response = await fetch(`${API_BASE_URL}/auth/email`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({ newEmail })
+    })
+
+    const data = await response.json()
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to update email')
+    }
+
+    return data
+  },
   register: async (email, password) => {
     const response = await fetch(`${API_BASE_URL}/auth/register`, {
       method: 'POST',
@@ -999,5 +1019,6 @@ export const api = {
 },
 
 }
+
 
 

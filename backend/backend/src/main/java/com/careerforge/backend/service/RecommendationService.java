@@ -2,11 +2,9 @@ package com.careerforge.backend.service;
 
 import com.careerforge.backend.dto.RecommendationResponse;
 import com.careerforge.backend.entity.CareerAssessment;
-import com.careerforge.backend.entity.Project;
 import com.careerforge.backend.entity.Skill;
 import com.careerforge.backend.entity.Student;
 import com.careerforge.backend.repository.CareerAssessmentRepository;
-import com.careerforge.backend.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -17,22 +15,20 @@ import java.util.Locale;
 @Service
 public class RecommendationService {
 
-    private final StudentRepository studentRepository;
+    private final StudentAccessService studentAccessService;
     private final CareerAssessmentRepository careerAssessmentRepository;
 
     public RecommendationService(
-            StudentRepository studentRepository,
+            StudentAccessService studentAccessService,
             CareerAssessmentRepository careerAssessmentRepository) {
 
-        this.studentRepository = studentRepository;
+        this.studentAccessService = studentAccessService;
         this.careerAssessmentRepository = careerAssessmentRepository;
     }
 
     public RecommendationResponse generateRecommendation(Long studentId) {
 
-        Student student = studentRepository.findById(studentId)
-                .orElseThrow(() ->
-                        new RuntimeException("Student not found with id: " + studentId));
+        Student student = studentAccessService.requireStudentAccess(studentId);
 
         CareerAssessment assessment =
                 careerAssessmentRepository.findByStudentId(studentId).orElse(null);
@@ -76,8 +72,7 @@ public class RecommendationService {
                 return "Software Developer";
             }
 
-            if (domain.contains("ai") ||
-                    domain.contains("data")) {
+            if (domain.contains("ai") || domain.contains("artificial intelligence") || domain.contains("machine learning") || domain.contains("data")) {
                 return "AI / Data Scientist";
             }
 
@@ -99,13 +94,10 @@ public class RecommendationService {
             if (goal.contains("ai") ||
                     goal.contains("machine learning") ||
                     goal.contains("data")) {
-
                 return "AI / Data Scientist";
             }
 
-            if (goal.contains("web") ||
-                    goal.contains("full stack")) {
-
+            if (goal.contains("web") || goal.contains("full stack")) {
                 return "Full Stack Developer";
             }
 
@@ -116,7 +108,6 @@ public class RecommendationService {
             if (goal.contains("software") ||
                     goal.contains("java") ||
                     goal.contains("developer")) {
-
                 return "Software Developer";
             }
         }
@@ -210,23 +201,25 @@ public class RecommendationService {
 
             boolean found = false;
 
-            for (Skill skill : student.getSkills()) {
+            if (student.getSkills() != null) {
+                for (Skill skill : student.getSkills()) {
 
-                if (skill.getName() == null) {
-                    continue;
-                }
+                    if (skill == null || skill.getName() == null) {
+                        continue;
+                    }
 
-                String existingSkill =
-                        skill.getName().toLowerCase(Locale.ROOT);
+                    String existingSkill =
+                            skill.getName().toLowerCase(Locale.ROOT);
 
-                String required =
-                        requiredSkill.toLowerCase(Locale.ROOT);
+                    String required =
+                            requiredSkill.toLowerCase(Locale.ROOT);
 
-                if (existingSkill.contains(required) ||
-                        required.contains(existingSkill)) {
+                    if (existingSkill.contains(required) ||
+                            required.contains(existingSkill)) {
 
-                    found = true;
-                    break;
+                        found = true;
+                        break;
+                    }
                 }
             }
 

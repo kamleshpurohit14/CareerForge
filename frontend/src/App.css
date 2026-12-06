@@ -2463,3 +2463,63 @@
   }
 
 }
+/* =========================================================
+   FOOTER CONNECT POLISH
+   ========================================================= */
+
+.footer-connect a {
+  width: fit-content;
+  color: #98a2b3;
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: none;
+  position: relative;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.footer-connect a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  width: 0;
+  height: 1px;
+  background: #60a5fa;
+  transition: width 0.25s ease;
+}
+
+.footer-connect a:hover {
+  color: #ffffff;
+  transform: translateX(4px);
+}
+
+.footer-connect a:hover::after {
+  width: 100%;
+}
+
+.footer-connect a:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.footer-brand h3 {
+  transition: color 0.25s ease;
+}
+
+.footer-brand h3:hover {
+  color: #93c5fd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-connect a,
+  .footer-connect a::after,
+  .footer-brand h3 {
+    transition: none;
+  }
+
+  .footer-connect a:hover {
+    transform: none;
+  }
+}
+

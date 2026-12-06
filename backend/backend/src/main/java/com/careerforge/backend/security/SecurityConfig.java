@@ -67,7 +67,9 @@ public class SecurityConfig {
         configuration.setAllowedOrigins(List.of(
                 "http://localhost:3000",
                 "http://localhost:5173",
-                "https://kamleshpurohit14.github.io"
+                "https://kamleshpurohit14.github.io",
+                "https://career-forge-ot5h9mpu5-kamleshpurohit14s-projects.vercel.app",
+                "https://career-forge-rose-three.vercel.app"
         ));
 
         configuration.setAllowedMethods(List.of(
@@ -90,4 +92,3 @@ public class SecurityConfig {
         return source;
     }
 }
-

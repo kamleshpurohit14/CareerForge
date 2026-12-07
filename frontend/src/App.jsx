@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+﻿import { Routes, Route } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Register from './pages/Register'
@@ -9,6 +9,7 @@ import AIGuidance from './pages/AIGuidance'
 import ResumeBuilder from './pages/ResumeBuilder'
 import ProtectedRoute from './components/ProtectedRoute'
 import './App.css'
+import './pages/Home.css'
 import CareerRoadmap from './pages/CareerRoadmap'
 
 function App() {

@@ -1,388 +1,501 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { api } from '../services/api'
 
 function Home() {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+  const [feedback, setFeedback] = useState({
+    name: '',
+    email: '',
+    feedbackType: 'General Feedback',
+    message: ''
+  })
+
+  const [feedbackStatus, setFeedbackStatus] = useState({
+    loading: false,
+    success: '',
+    error: ''
+  })
+
+  const handleFeedbackChange = (event) => {
+    const { name, value } = event.target
+    setFeedback((previous) => ({ ...previous, [name]: value }))
+  }
+
+  const handleFeedbackSubmit = async (event) => {
+    event.preventDefault()
+
+    setFeedbackStatus({ loading: true, success: '', error: '' })
+
+    try {
+      const message = await api.submitFeedback(feedback)
+      setFeedback({
+        name: '',
+        email: '',
+        feedbackType: 'General Feedback',
+        message: ''
+      })
+      setFeedbackStatus({
+        loading: false,
+        success: message,
+        error: ''
+      })
+    } catch (error) {
+      setFeedbackStatus({
+        loading: false,
+        success: '',
+        error: error.message || 'Unable to submit feedback. Please try again.'
+      })
+    }
+  }
+
   return (
     <main className="home-page">
-
-      {/* =========================
-          NAVBAR
-          ========================= */}
+      {/* NAVBAR */}
       <nav className="navbar">
         <Link to="/" className="brand">
+          <span className="home-logo-mark">CF</span>
           CareerForge
         </Link>
 
-        <div className="nav-links">
-          <Link to="/login">Login</Link>
-          <Link to="/register" className="nav-button">
-            Get Started
-          </Link>
+        <button
+          type="button"
+          className="mobile-menu-toggle"
+          aria-label={isMobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={isMobileMenuOpen}
+          onClick={() => setIsMobileMenuOpen((previous) => !previous)}
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+
+        <div className={`nav-links ${isMobileMenuOpen ? 'is-open' : ''}`}>
+          <a href="#features" onClick={() => setIsMobileMenuOpen(false)}>Features</a>
+          <a href="#contact" onClick={() => setIsMobileMenuOpen(false)}>Connect</a>
+          <a href="#how-it-works" onClick={() => setIsMobileMenuOpen(false)}>How It Works</a>
+          <Link to="/login" onClick={() => setIsMobileMenuOpen(false)}>Login</Link>
+          <Link to="/register" className="nav-button" onClick={() => setIsMobileMenuOpen(false)}>Get Started</Link>
         </div>
       </nav>
-
-
-      {/* =========================
-          HERO
-          ========================= */}
+      {/* HERO */}
       <section className="hero-section">
         <div className="hero-content">
-          <span className="hero-badge">
-            Your Career. Your Future.
-          </span>
+          <span className="home-eyebrow">Your Career. Your Future.</span>
 
           <h1>
-            Build the career
-            <br />
-            you deserve.
+            Don't just dream about your future.
+            <span className="home-gradient-text"> Build it.</span>
           </h1>
 
           <p>
-            CareerForge helps students discover their strengths, build their
-            profile, explore career paths, and prepare for their future.
+            Your skills deserve to be seen. Your ambitions deserve a direction.
+            CareerForge helps you build your profile, explore career paths and
+            take meaningful steps towards your professional future.
           </p>
 
-          <div className="hero-actions">
-            <Link to="/register" className="primary-button">
-              Start Your Journey
+          <div className="home-hero-actions">
+            <Link to="/register" className="home-primary-button">
+              Create Your Free Profile
             </Link>
-
-            <Link to="/login" className="secondary-button">
+            <Link to="/login" className="home-secondary-button">
               Already have an account?
             </Link>
           </div>
-        </div>
 
-        {/* Generic product preview - no real user data */}
-        <div className="hero-card">
-          <div className="card-header">
-            <span className="status-dot"></span>
-            Career Progress
-          </div>
-
-          <div className="progress-circle">
-            <strong>Career</strong>
-            <span>Profile</span>
-          </div>
-
-          <div className="progress-info">
-            <div>
-              <span>Build</span>
-              <strong>Profile</strong>
-            </div>
-
-            <div>
-              <span>Track</span>
-              <strong>Skills</strong>
-            </div>
-
-            <div>
-              <span>Showcase</span>
-              <strong>Projects</strong>
-            </div>
-          </div>
-
-          <div className="career-goal-text">
-            Set career goals
+          <div className="home-trust-note">
+            Start where you are. Build one step at a time.
           </div>
         </div>
-      </section>
 
+        {/* ILLUSTRATIVE DASHBOARD PREVIEW */}
+        <div className="home-preview-wrap">
+          <div className="home-preview-glow" />
 
-      {/* =========================
-          CAREER JOURNEY
-          ========================= */}
-      <section className="journey-section">
-        <div className="journey-container">
+          <div className="home-dashboard-preview">
+            <div className="home-preview-topbar">
+              <div className="home-preview-brand">
+                <span className="home-preview-brand-mark">CF</span>
+                CareerForge
+              </div>
+              <span className="home-preview-label">PRODUCT PREVIEW</span>
+            </div>
 
-          <div className="section-heading journey-heading">
-            <span>YOUR CAREER JOURNEY</span>
+            <div className="home-preview-welcome">
+              <h3>Welcome back, Alex!</h3>
+              <p>Here's your career development overview.</p>
+            </div>
 
-            <h2>
-              Everything starts with
-              <br />
-              knowing where you want to go.
-            </h2>
+            <div className="home-preview-stats">
+              <div className="home-stat-card">
+                <span className="home-stat-label">Profile Completion</span>
+                <span className="home-stat-value">85%</span>
+                <span className="home-stat-change">Your profile journey</span>
+              </div>
+              <div className="home-stat-card">
+                <span className="home-stat-label">Skills</span>
+                <span className="home-stat-value">08</span>
+                <span className="home-stat-change">Skills showcased</span>
+              </div>
+              <div className="home-stat-card">
+                <span className="home-stat-label">Projects</span>
+                <span className="home-stat-value">04</span>
+                <span className="home-stat-change">Projects added</span>
+              </div>
+            </div>
 
-            <p>
-              CareerForge brings your career journey together in one place —
-              from building your profile to developing the skills you need
-              for your future.
+            <div className="home-preview-main">
+              <div className="home-preview-card">
+                <h4>Career Progress</h4>
+                <p className="home-preview-card-subtitle">Illustrative growth overview</p>
+                <div className="home-chart" aria-label="Illustrative career progress chart">
+                  <span className="home-chart-bar" style={{ height: '35%' }} />
+                  <span className="home-chart-bar" style={{ height: '48%' }} />
+                  <span className="home-chart-bar" style={{ height: '42%' }} />
+                  <span className="home-chart-bar" style={{ height: '68%' }} />
+                  <span className="home-chart-bar" style={{ height: '58%' }} />
+                  <span className="home-chart-bar" style={{ height: '82%' }} />
+                  <span className="home-chart-bar" style={{ height: '95%' }} />
+                </div>
+                <div className="home-chart-labels">
+                  <span>Jan</span><span>Feb</span><span>Mar</span>
+                  <span>Apr</span><span>May</span><span>Jun</span><span>Jul</span>
+                </div>
+              </div>
+
+              <div className="home-preview-card">
+                <h4>Profile Strength</h4>
+                <div className="home-profile-score">
+                  <span>85%</span>
+                </div>
+                <div className="home-score-caption">Profile completion</div>
+              </div>
+            </div>
+
+            <div className="home-preview-bottom">
+              <div className="home-preview-card">
+                <h4>Your Career Roadmap</h4>
+                <div className="home-preview-list">
+                  <div className="home-preview-list-item">
+                    <span className="home-list-dot" />
+                    Build your profile
+                  </div>
+                  <div className="home-preview-list-item">
+                    <span className="home-list-dot" />
+                    Develop your skills
+                  </div>
+                  <div className="home-preview-list-item">
+                    <span className="home-list-dot" />
+                    Prepare for opportunities
+                  </div>
+                </div>
+              </div>
+
+              <div className="home-preview-card">
+                <h4>Keep Growing</h4>
+                <div className="home-preview-list">
+                  <div className="home-preview-list-item">
+                    <span className="home-list-dot" />
+                    Explore career paths
+                  </div>
+                  <div className="home-preview-list-item">
+                    <span className="home-list-dot" />
+                    Organize achievements
+                  </div>
+                  <div className="home-preview-list-item">
+                    <span className="home-list-dot" />
+                    Track your progress
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <p className="home-preview-footnote">
+              Illustrative dashboard · Sample data only · Not a live account
             </p>
           </div>
-
-          <div className="journey-grid">
-
-            <div className="journey-step">
-              <div className="journey-number">01</div>
-
-              <div>
-                <h3>Build your profile</h3>
-                <p>
-                  Organize your education, skills, projects, certifications
-                  and experience in one professional profile.
-                </p>
-              </div>
-            </div>
-
-            <div className="journey-step">
-              <div className="journey-number">02</div>
-
-              <div>
-                <h3>Discover your direction</h3>
-                <p>
-                  Understand your interests, strengths and career goals
-                  through structured career assessment.
-                </p>
-              </div>
-            </div>
-
-            <div className="journey-step">
-              <div className="journey-number">03</div>
-
-              <div>
-                <h3>Keep growing</h3>
-                <p>
-                  Track your development and prepare yourself for the next
-                  stage of your career journey.
-                </p>
-              </div>
-            </div>
-
-          </div>
         </div>
       </section>
 
-
-      {/* =========================
-          FEATURES
-          ========================= */}
-      <section className="features-section">
-        <div className="section-heading">
-          <span>Everything you need</span>
-
-          <h2>
-            Forge your path with confidence.
-          </h2>
-
-          <p>
-            Build a stronger career foundation with tools designed around
-            your journey as a student.
-          </p>
+      {/* CAREER JOURNEY */}
+      <section className="home-section" id="career-journey">
+        <div className="home-section-heading">
+          <span className="home-section-eyebrow">YOUR CAREER JOURNEY</span>
+          <h2>Build your future, one step at a time.</h2>
+          <p>Every meaningful career starts with a small step. CareerForge helps you keep moving forward.</p>
         </div>
 
-        <div className="feature-grid">
+        <div className="home-feature-grid">
+          <article className="home-feature-card">
+            <div className="home-feature-icon">01</div>
+            <h3>Build Your Profile</h3>
+            <p>Bring your education, skills, projects and achievements together in one professional profile.</p>
+          </article>
+          <article className="home-feature-card">
+            <div className="home-feature-icon">02</div>
+            <h3>Discover Your Direction</h3>
+            <p>Explore your interests, understand your strengths and discover possible career paths.</p>
+          </article>
+          <article className="home-feature-card">
+            <div className="home-feature-icon">03</div>
+            <h3>Keep Growing</h3>
+            <p>Strengthen your skills, work on projects and keep improving your professional journey.</p>
+          </article>
+        </div>
+      </section>
 
-          <article className="feature-card">
-            <div className="feature-icon">01</div>
+      {/* FEATURES */}
+      <section className="home-section" id="features">
+        <div className="home-section-heading">
+          <span className="home-section-eyebrow">CAREERFORGE FEATURES</span>
+          <h2>Everything you need to move forward.</h2>
+          <p>Bring your career essentials together and take the next step with confidence.</p>
+        </div>
 
+        <div className="home-feature-grid">
+          <article className="home-feature-card">
+            <div className="home-feature-icon">01</div>
             <h3>Student Profile</h3>
-
-            <p>
-              Create a complete profile with your education, skills,
-              projects and achievements.
-            </p>
+            <p>Organize your education, skills, projects and achievements in one place.</p>
           </article>
-
-
-          <article className="feature-card">
-            <div className="feature-icon">02</div>
-
+          <article className="home-feature-card">
+            <div className="home-feature-icon">02</div>
             <h3>Career Assessment</h3>
-
-            <p>
-              Understand your strengths and discover career directions
-              that match your potential.
-            </p>
+            <p>Reflect on your interests and strengths to explore suitable career directions.</p>
           </article>
-
-
-          <article className="feature-card">
-            <div className="feature-icon">03</div>
-
+          <article className="home-feature-card">
+            <div className="home-feature-icon">03</div>
             <h3>Career Growth</h3>
-
-            <p>
-              Track your progress and continuously improve the skills
-              needed for your dream career.
-            </p>
+            <p>Identify skill gaps and focus on the areas that can help you grow professionally.</p>
           </article>
-
-
-          <article className="feature-card">
-            <div className="feature-icon">04</div>
-
+          <article className="home-feature-card">
+            <div className="home-feature-icon">04</div>
             <h3>Career Planning</h3>
-
-            <p>
-              Turn your goals into a clear direction and understand the
-              next steps in your career journey.
-            </p>
+            <p>Organize your goals and turn your career ambitions into practical next steps.</p>
           </article>
-
-
-          <article className="feature-card">
-            <div className="feature-icon">05</div>
-
+          <article className="home-feature-card">
+            <div className="home-feature-icon">05</div>
             <h3>Professional Readiness</h3>
-
-            <p>
-              Build the foundation you need to become more confident,
-              prepared and career-ready.
-            </p>
+            <p>Present your skills, projects and experience with greater confidence.</p>
           </article>
-
-
-          <article className="feature-card feature-card-highlight">
-            <div className="feature-icon">06</div>
-
+          <article className="home-feature-card">
+            <div className="home-feature-icon">06</div>
             <h3>One Career Platform</h3>
-
-            <p>
-              Keep your career information, goals and development journey
-              organized in one place.
-            </p>
+            <p>Keep your profile, career guidance, planning and professional resources together.</p>
           </article>
-
         </div>
       </section>
 
-
-      {/* =========================
-          HOW IT WORKS
-          ========================= */}
-      <section className="how-section">
-        <div className="section-heading how-heading">
-          <span>HOW CAREERFORGE WORKS</span>
-
-          <h2>
-            A simpler way to prepare
-            <br />
-            for your future.
-          </h2>
-        </div>
-
-        <div className="how-grid">
-
-          <div className="how-card">
-            <span className="how-label">STEP 01</span>
-
-            <h3>Create</h3>
-
-            <p>
-              Start by building your student profile and bringing your
-              academic and professional information together.
-            </p>
+      {/* HOW IT WORKS */}
+      <div className="home-workflow-section" id="how-it-works">
+        <section className="home-section">
+          <div className="home-section-heading">
+            <span className="home-section-eyebrow">SIMPLE. FOCUSED. YOURS.</span>
+            <h2>Your journey begins with one step.</h2>
+            <p>You don't need to figure everything out today. Start small and keep moving forward.</p>
           </div>
 
-
-          <div className="how-card">
-            <span className="how-label">STEP 02</span>
-
-            <h3>Discover</h3>
-
-            <p>
-              Explore your interests, strengths and career goals to gain
-              a clearer understanding of your direction.
-            </p>
+          <div className="home-workflow-grid">
+            <article className="home-workflow-step">
+              <span className="home-step-number">STEP 01</span>
+              <h3>Create</h3>
+              <p>Build your profile by adding your education, skills, projects and achievements.</p>
+            </article>
+            <article className="home-workflow-step">
+              <span className="home-step-number">STEP 02</span>
+              <h3>Discover</h3>
+              <p>Explore career assessment and guidance to understand paths aligned with your interests.</p>
+            </article>
+            <article className="home-workflow-step">
+              <span className="home-step-number">STEP 03</span>
+              <h3>Grow</h3>
+              <p>Plan your next steps, strengthen your skills and keep your professional profile updated.</p>
+            </article>
           </div>
-
-
-          <div className="how-card">
-            <span className="how-label">STEP 03</span>
-
-            <h3>Grow</h3>
-
-            <p>
-              Continue developing your skills and prepare yourself for
-              opportunities ahead.
-            </p>
-          </div>
-
-        </div>
-      </section>
-
-
-      {/* =========================
-          CTA
-          ========================= */}
-      <section className="cta-section">
-        <div className="cta-content">
-
-          <span>START YOUR JOURNEY</span>
-
-          <h2>
-            Ready to take control
-            <br />
-            of your career?
-          </h2>
-
+        </section>
+      </div>
+      {/* MOTIVATION AND TECHNOLOGY */}
+      <section className="home-section home-about-section" id="about">
+        <div className="home-about-copy">
+          <span className="home-section-eyebrow">A REMINDER FOR YOUR JOURNEY</span>
+          <h2>You don't need a perfect beginning. You need a beginning.</h2>
           <p>
-            Build your profile. Discover your path.
-            Start your CareerForge journey today.
+            Every professional journey starts somewhere. A skill learned, a
+            project completed, a challenge faced or a goal written down.
+            Celebrate your progress, stay curious and keep building.
           </p>
+          <p>
+            CareerForge is built to help students bring those steps together
+            and take ownership of their career journey.
+          </p>
+        </div>
 
-          <Link to="/register" className="cta-button">
-            Get Started
-          </Link>
-
+        <div className="home-tech-panel">
+          <h3>Built with modern technologies</h3>
+          <div className="home-tech-list">
+            <span className="home-tech-tag">Java</span>
+            <span className="home-tech-tag">Spring Boot</span>
+            <span className="home-tech-tag">React</span>
+            <span className="home-tech-tag">MySQL</span>
+            <span className="home-tech-tag">REST APIs</span>
+            <span className="home-tech-tag">JWT Security</span>
+          </div>
         </div>
       </section>
 
+      {/* FINAL CTA */}
+      <section className="home-cta">
+        <h2>Your future is worth investing in.</h2>
+        <p>
+          Take the first step today. Create your profile, bring your goals
+          together and start building the career you want.
+        </p>
+        <Link to="/register" className="home-primary-button">
+          Start Your Career Journey
+        </Link>
+      </section>
 
-      {/* =========================
-          FOOTER
-          ========================= */}
-      <footer className="footer">
-
-        <div className="footer-main">
-
-          <div className="footer-brand">
-            <h3>CareerForge</h3>
-
+      {/* CONTACT & FEEDBACK */}
+      <section className="contact-section" id="contact">
+        <div className="contact-container">
+          <div className="contact-info">
+            <span className="contact-eyebrow">GET IN TOUCH</span>
+            <h2>Let's build something meaningful.</h2>
             <p>
-              Your personal career companion.
+              Have a suggestion, found a bug, or want to collaborate?
+              I'd love to hear from you. Share your thoughts with CareerForge.
             </p>
+
+            <div className="contact-social-links">
+              <a href="mailto:kamleshpurohit034@gmail.com">Email</a>
+              <a href="https://github.com/kamleshpurohit14" target="_blank" rel="noreferrer">GitHub</a>
+              <a href="https://www.linkedin.com/in/kamlesh-purohit-749245350/" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href="https://kamleshpurohit14.github.io/new-portfolio/" target="_blank" rel="noreferrer">Portfolio</a>
+            </div>
           </div>
 
+          <form className="contact-form" onSubmit={handleFeedbackSubmit}>
+            <h3>Send us your feedback</h3>
 
-          <div className="footer-column">
+            <div className="contact-form-group">
+              <label htmlFor="feedback-name">Your Name</label>
+              <input
+                id="feedback-name"
+                type="text"
+                name="name"
+                placeholder="Enter your name"
+                value={feedback.name}
+                onChange={handleFeedbackChange}
+                maxLength={100}
+                required
+              />
+            </div>
+
+            <div className="contact-form-group">
+              <label htmlFor="feedback-email">Email Address</label>
+              <input
+                id="feedback-email"
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                value={feedback.email}
+                onChange={handleFeedbackChange}
+                maxLength={150}
+                required
+              />
+            </div>
+
+            <div className="contact-form-group">
+              <label htmlFor="feedback-type">Feedback Type</label>
+              <select
+                id="feedback-type"
+                name="feedbackType"
+                value={feedback.feedbackType}
+                onChange={handleFeedbackChange}
+                required
+              >
+                <option value="Suggestion">Suggestion</option>
+                <option value="Bug Report">Bug Report</option>
+                <option value="General Feedback">General Feedback</option>
+                <option value="Collaboration">Collaboration</option>
+              </select>
+            </div>
+
+            <div className="contact-form-group">
+              <label htmlFor="feedback-message">Your Message</label>
+              <textarea
+                id="feedback-message"
+                name="message"
+                placeholder="Write your message here..."
+                value={feedback.message}
+                onChange={handleFeedbackChange}
+                maxLength={2000}
+                rows={5}
+                required
+              />
+            </div>
+
+            {feedbackStatus.success && (
+              <p className="feedback-success" role="status">
+                {feedbackStatus.success}
+              </p>
+            )}
+
+            {feedbackStatus.error && (
+              <p className="feedback-error" role="alert">
+                {feedbackStatus.error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="contact-submit-button"
+              disabled={feedbackStatus.loading}
+            >
+              {feedbackStatus.loading ? 'Sending...' : 'Send Feedback'}
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="home-footer home-footer-expanded">
+        <div className="home-footer-main">
+          <div className="home-footer-column home-footer-about">
+            <div className="home-footer-brand">CareerForge</div>
+            <p>Your personal career companion. Build your profile, showcase your skills and take the next step towards your future.</p>
+          </div>
+
+          <div className="home-footer-column">
             <h4>Product</h4>
-
-            <span>Student Profile</span>
-            <span>Career Assessment</span>
-            <span>Career Growth</span>
+            <a href="#features">Student Profile</a>
+            <a href="#features">Career Assessment</a>
+            <a href="#features">Career Growth</a>
           </div>
 
-
-          <div className="footer-column">
+          <div className="home-footer-column">
             <h4>Resources</h4>
-
-            <span>Resume Builder</span>
-            <span>Career Roadmap</span>
-            <span>Interview Preparation</span>
+            <Link to="/resume-builder">Resume Builder</Link>
+            <Link to="/career-roadmap">Career Roadmap</Link>
+            <Link to="/assessment">Career Assessment</Link>
           </div>
 
-
-          <div className="footer-column footer-connect">
-            <h4>Let’s Connect</h4>
+          <div className="home-footer-column">
+            <h4>Let's Connect</h4>
             <a href="https://github.com/kamleshpurohit14" target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://www.linkedin.com/in/kamlesh-purohit-749245350/" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://kamleshpurohit14.github.io/new-portfolio/" target="_blank" rel="noreferrer">Portfolio</a>
             <a href="mailto:kamleshpurohit034@gmail.com">Email Me</a>
           </div>
-
         </div>
 
-
-        <div className="footer-bottom">
-          <span>&copy; 2026 CareerForge</span>
-          <span>
-            Designed &amp; Developed by Kamlesh Purohit · Build your future, one step at a time.
-          </span>
+        <div className="home-footer-bottom">
+          <p>© {new Date().getFullYear()} CareerForge. All rights reserved.</p>
+          <p>Designed &amp; Developed by Kamlesh Purohit</p>
+          <span>Build your future, one step at a time.</span>
         </div>
-
       </footer>
-
     </main>
   )
 }

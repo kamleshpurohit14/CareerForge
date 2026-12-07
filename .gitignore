@@ -61,3 +61,21 @@ mysql-root-password.txt
 
 # Local project notes/data
 careerforge_imp.txt
+
+# Environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Local backup files
+*.bak
+*.before-contact
+*.final-backup
+*.premium-backup
+
+# Local backup directories
+**/backup-*/
+
+# SEO backup files
+*.seo-backup

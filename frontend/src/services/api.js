@@ -1017,8 +1017,22 @@ export const api = {
 
   return data;
 },
+  // Public Contact & Feedback Submission
+  submitFeedback: async (feedbackData) => {
+    const response = await fetch(`${API_BASE_URL}/feedback`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(feedbackData)
+    })
 
+    const data = await response.text()
+
+    if (!response.ok) {
+      throw new Error(data || 'Failed to submit feedback')
+    }
+
+    return data
+  },
 }
-
-
-

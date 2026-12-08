@@ -1387,3 +1387,33 @@
     display: none;
   }
 }
+
+/* Desktop hero viewport optimization */
+@media (min-width: 1200px) and (max-height: 1000px) {
+  .home-page .hero-section {
+    min-height: 600px;
+    padding: 42px 0 48px;
+    gap: 48px;
+  }
+
+  .home-page .hero-content h1 {
+    margin: 16px 0;
+    font-size: clamp(2.7rem, 4vw, 3.8rem);
+    line-height: 1.05;
+    letter-spacing: -2px;
+  }
+
+  .home-page .hero-content p {
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
+  .home-hero-actions {
+    margin-top: 22px;
+    gap: 12px;
+  }
+
+  .home-trust-note {
+    margin-top: 16px;
+  }
+}

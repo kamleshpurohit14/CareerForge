@@ -1,15 +1,67 @@
 
-import { Link, useNavigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../services/api'
+
+
+function AnimatedNumber({ value, suffix = '' }) {
+  const [displayValue, setDisplayValue] = useState(0)
+  const frameRef = useRef(null)
+
+  useEffect(() => {
+    const target = Number(value) || 0
+    const startValue = displayValue
+    const duration = 900
+    let startTime = null
+
+    if (frameRef.current) {
+      cancelAnimationFrame(frameRef.current)
+    }
+
+    const animate = (timestamp) => {
+      if (startTime === null) startTime = timestamp
+
+      const progress = Math.min(
+        (timestamp - startTime) / duration,
+        1
+      )
+
+      const easedProgress = 1 - Math.pow(1 - progress, 3)
+
+      setDisplayValue(
+        Math.round(
+          startValue + (target - startValue) * easedProgress
+        )
+      )
+
+      if (progress < 1) {
+        frameRef.current = requestAnimationFrame(animate)
+      }
+    }
+
+    frameRef.current = requestAnimationFrame(animate)
+
+    return () => {
+      if (frameRef.current) {
+        cancelAnimationFrame(frameRef.current)
+      }
+    }
+  }, [value])
+
+  return <>{displayValue}{suffix}</>
+}
 
 function Dashboard() {
   const navigate = useNavigate()
+  const location = useLocation()
   const email = localStorage.getItem('email')
 
   const [student, setStudent] = useState(null)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   const [projects, setProjects] = useState([])
   const [certifications, setCertifications] = useState([])
+  const [internships, setInternships] = useState([])
   const [savedResumes, setSavedResumes] = useState([])
   const [recommendations, setRecommendations] = useState(null)
   const [recommendationsLoading, setRecommendationsLoading] = useState(false)
@@ -35,16 +87,18 @@ function Dashboard() {
 
         setStudent(studentData)
 
-        const [studentProjects, studentCertifications] =
+        const [studentProjects, studentCertifications, studentInternships] =
           await Promise.all([
             api.getProjectsByStudentId(studentData.id),
-            api.getCertificationsByStudentId(studentData.id)
+            api.getCertificationsByStudentId(studentData.id),
+            api.getInternshipsByStudentId(studentData.id)
           ])
 
         if (!active) return
 
         setProjects(studentProjects || [])
         setCertifications(studentCertifications || [])
+        setInternships(studentInternships || [])
       } catch (err) {
         if (active) {
           setError(err.message || 'Failed to load dashboard')
@@ -164,6 +218,17 @@ function Dashboard() {
   const skillsCount = student?.skills?.length || 0
   const projectsCount = projects.length
   const certificationsCount = certifications.length
+  const internshipsCount = internships.length
+
+  const careerProgressMetrics = [
+    { label: 'Skills', value: skillsCount, target: 15, color: '#6366F1' },
+    { label: 'Projects', value: projectsCount, target: 3, color: '#0D9488' },
+    { label: 'Certifications', value: certificationsCount, target: 4, color: '#D97706' },
+    { label: 'Internships', value: internshipsCount, target: 2, color: '#DB2777' }
+  ].map((item) => ({
+    ...item,
+    progress: Math.min(100, Math.round((item.value / item.target) * 100))
+  }))
 
   const personalFields = [
     student?.fullName,
@@ -224,25 +289,126 @@ function Dashboard() {
 
   return (
     <main className="dashboard-page">
-      <nav className="dashboard-navbar">
-        <Link to="/" className="brand">
-          CareerForge
-        </Link>
+      {mobileSidebarOpen && (
+        <button
+          type="button"
+          className="sidebar-overlay"
+          aria-label="Close navigation menu"
+          onClick={() => setMobileSidebarOpen(false)}
+        />
+      )}
 
-        <button onClick={handleLogout} className="dashboard-logout">
-          Logout
+      <aside className={`dashboard-sidebar ${sidebarCollapsed ? 'collapsed' : ''} ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
+        <div className="sidebar-brand">
+          <Link to="/dashboard" onClick={() => setMobileSidebarOpen(false)}>
+            <span className="sidebar-brand-icon">C</span>
+            {!sidebarCollapsed && <span>CareerForge</span>}
+          </Link>
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            aria-label="Toggle sidebar"
+          >
+            {sidebarCollapsed ? '›' : '‹'}
+          </button>
+        </div>
+
+        <nav className="sidebar-navigation">
+          <p className="sidebar-section-label">WORKSPACE</p>
+
+          <Link to="/dashboard" className={location.pathname === '/dashboard' ? 'active' : ''} onClick={() => setMobileSidebarOpen(false)}>
+            <span>⌂</span>{!sidebarCollapsed && <span>Dashboard</span>}
+          </Link>
+
+          <Link to="/profile" className={location.pathname === '/profile' ? 'active' : ''} onClick={() => setMobileSidebarOpen(false)}>
+            <span>♙</span>{!sidebarCollapsed && <span>My Profile</span>}
+          </Link>
+
+          <Link to="/assessment" className={location.pathname === '/assessment' ? 'active' : ''} onClick={() => setMobileSidebarOpen(false)}>
+            <span>◎</span>{!sidebarCollapsed && <span>Career Assessment</span>}
+          </Link>
+
+          <button type="button" onClick={() => {
+            document.getElementById('job-recommendations')?.scrollIntoView({ behavior: 'smooth' })
+            setMobileSidebarOpen(false)
+          }}>
+            <span>✧</span>{!sidebarCollapsed && <span>Career Match</span>}
+          </button>
+
+          <Link to="/ai-guidance" className={location.pathname === '/ai-guidance' ? 'active' : ''} onClick={() => setMobileSidebarOpen(false)}>
+            <span>✦</span>{!sidebarCollapsed && <span>AI Guidance</span>}
+          </Link>
+
+          <p className="sidebar-section-label secondary">CAREER TOOLS</p>
+
+          <Link to="/resume-builder" className={location.pathname === '/resume-builder' ? 'active' : ''} onClick={() => setMobileSidebarOpen(false)}>
+            <span>▤</span>{!sidebarCollapsed && <span>Resume Builder</span>}
+          </Link>
+
+          <Link to="/career-roadmap" className={location.pathname === '/career-roadmap' ? 'active' : ''} onClick={() => setMobileSidebarOpen(false)}>
+            <span>⌁</span>{!sidebarCollapsed && <span>Career Roadmap</span>}
+          </Link>
+
+          <button type="button" onClick={() => {
+            document.getElementById('saved-resumes')?.scrollIntoView({ behavior: 'smooth' })
+            setMobileSidebarOpen(false)
+          }}>
+            <span>▣</span>{!sidebarCollapsed && <span>Saved Resumes</span>}
+          </button>
+        </nav>
+
+        <div className="sidebar-bottom">
+          <button type="button" onClick={handleLogout}>
+            <span>↪</span>{!sidebarCollapsed && <span>Logout</span>}
+          </button>
+        </div>
+      </aside>
+
+      <nav className="dashboard-navbar">
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          onClick={() => setMobileSidebarOpen(true)}
+          aria-label="Open navigation menu"
+        >
+          ☰
         </button>
+
+        <Link to="/dashboard" className="brand">CareerForge</Link>
+
+        <div className="dashboard-navbar-actions">
+          <Link to="/profile" className="dashboard-avatar" aria-label="Open profile">
+            {student?.profilePhotoUrl ? (
+              <img
+                src={`${(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api').replace(/\/api\/?$/, '')}${student.profilePhotoUrl}`}
+                alt="Profile"
+              />
+            ) : (
+              <span>♙</span>
+            )}
+          </Link>
+          <button onClick={handleLogout} className="dashboard-logout">
+            Logout
+          </button>
+        </div>
       </nav>
 
       <section className="dashboard-content">
         <div className="dashboard-welcome">
-          <span>Student Dashboard</span>
-          <h1>Shape your career.</h1>
-          <p>
-            Manage your profile, build your skills and keep moving
-            toward your goals.
-          </p>
-        </div>
+  <span>YOUR PERSONAL CAREER SPACE</span>
+  <h1>
+    Hey, {student?.fullName?.trim()?.split(/\s+/)[0] || 'there'}! 👋
+  </h1>
+  <p className="dashboard-tagline">Shape your career, one step at a time.</p>
+  <p className="dashboard-welcome-message">
+    Your career journey is unique. Keep learning, keep building,
+    and make every day count.
+  </p>
+  <p className="dashboard-welcome-subtitle">
+    Small steps every day lead to big achievements.
+  </p>
+</div>
 
         {loading && (
           <div className="dashboard-card">
@@ -267,7 +433,7 @@ function Dashboard() {
               goals to get started.
             </p>
 
-            <Link to="/profile">Open Profile →</Link>
+            <Link to="/profile">Open Profile â†’</Link>
           </div>
         )}
 
@@ -275,7 +441,7 @@ function Dashboard() {
           <div className="dashboard-card">
             <h2>Unable to load dashboard</h2>
             <p>{error}</p>
-            <Link to="/profile">Open Profile →</Link>
+            <Link to="/profile">Open Profile â†’</Link>
           </div>
         )}
 
@@ -292,7 +458,7 @@ function Dashboard() {
                   Add your education, skills, projects and
                   achievements to build a strong student profile.
                 </p>
-                <Link to="/profile">View Profile →</Link>
+                <Link to="/profile">View Profile â†’</Link>
               </article>
 
               <article className="dashboard-card">
@@ -305,7 +471,7 @@ function Dashboard() {
                   Take the career assessment to understand your
                   strengths and explore suitable paths.
                 </p>
-                <Link to="/assessment">Take Assessment →</Link>
+                <Link to="/assessment">Take Assessment â†’</Link>
               </article>
 
               <article className="dashboard-card">
@@ -318,7 +484,7 @@ function Dashboard() {
                   Keep improving your skills and projects as you
                   work toward your career goals.
                 </p>
-                <Link to="/profile">View Progress →</Link>
+                <Link to="/profile">View Progress â†’</Link>
               </article>
 
               <article className="dashboard-card">
@@ -331,7 +497,7 @@ function Dashboard() {
                   Get personalized career insights based on your
                   profile, skills, projects and assessment.
                 </p>
-                <Link to="/ai-guidance">Explore AI Guidance →</Link>
+                <Link to="/ai-guidance">Explore AI Guidance â†’</Link>
               </article>
 
               <article className="dashboard-card">
@@ -345,7 +511,7 @@ function Dashboard() {
                   CareerForge profile, skills, projects and
                   achievements.
                 </p>
-                <Link to="/resume-builder">Build Resume →</Link>
+                <Link to="/resume-builder">Build Resume â†’</Link>
               </article>
 
               <article className="dashboard-card">
@@ -358,26 +524,103 @@ function Dashboard() {
                   Discover career paths and skills to learn based
                   on your profile and career assessment.
                 </p>
-                <a href="#job-recommendations">View Recommendations ↓</a>
+                <a href="#job-recommendations">View Recommendations â†“</a>
               </article>
             </div>
 
             <section className="dashboard-stats">
-              <div>
+              <div className="profile-completion-stat">
                 <span>Profile Completion</span>
-                <strong>{profileCompletion}%</strong>
+
+                <div className="profile-completion-ring">
+                  <svg viewBox="0 0 120 120" role="img"
+                    aria-label={`Profile completion: ${profileCompletion}%`}>
+                    <circle
+                      className="profile-ring-track"
+                      cx="60"
+                      cy="60"
+                      r="46"
+                    />
+                    <circle
+                      className="profile-ring-value"
+                      cx="60"
+                      cy="60"
+                      r="46"
+                      strokeDasharray={`${(Math.min(100, Math.max(0, Number(profileCompletion) || 0)) / 100) * 289} 289`}
+                    />
+                  </svg>
+
+                  <div className="profile-ring-center">
+                    <strong>
+                      <AnimatedNumber value={profileCompletion} suffix="%" />
+                    </strong>
+                    <small>Complete</small>
+                  </div>
+                </div>
+
+                <small className="profile-progress-label">Your profile progress</small>
               </div>
               <div>
                 <span>Skills Added</span>
-                <strong>{skillsCount}</strong>
+                <strong><AnimatedNumber value={skillsCount} /></strong>
               </div>
               <div>
                 <span>Projects</span>
-                <strong>{projectsCount}</strong>
+                <strong><AnimatedNumber value={projectsCount} /></strong>
               </div>
               <div>
                 <span>Certifications</span>
-                <strong>{certificationsCount}</strong>
+                <strong><AnimatedNumber value={certificationsCount} /></strong>
+              </div>
+              <div>
+                <span>Internships</span>
+                <strong><AnimatedNumber value={internshipsCount} /></strong>
+              </div>
+            </section>
+
+            {/* Career Progress Overview */}
+            <section className="career-progress-section">
+              <div className="career-progress-heading">
+                <div>
+                  <span>YOUR DEVELOPMENT</span>
+                  <h2>Career Progress Overview</h2>
+                  <p>Track your progress towards your career goals.</p>
+                </div>
+              </div>
+
+              <div className="career-progress-grid">
+                {careerProgressMetrics.map((item) => (
+                  <div className="career-progress-card" key={item.label}>
+                    <div className="career-progress-ring">
+                      <svg viewBox="0 0 120 120" role="img"
+                        aria-label={`${item.label}: ${item.progress}% complete`}>
+                        <circle
+                          className="career-ring-track"
+                          cx="60"
+                          cy="60"
+                          r="46"
+                        />
+                        <circle
+                          className="career-ring-value"
+                          cx="60"
+                          cy="60"
+                          r="46"
+                          style={{
+                            stroke: item.color,
+                            "--ring-progress": `${(item.progress / 100) * 289} 289`
+                          }}
+                        />
+                      </svg>
+                      <div className="career-ring-center">
+                        <strong>{item.progress}%</strong>
+                        <span>Progress</span>
+                      </div>
+                    </div>
+
+                    <h3>{item.label}</h3>
+                    <p>{item.value} / {item.target} {item.label === 'Skills' ? 'skills' : item.label.toLowerCase()}</p>
+                  </div>
+                ))}
               </div>
             </section>
 
@@ -508,7 +751,7 @@ function Dashboard() {
             </section>
 
             {/* My Saved Resumes */}
-            <section className="dashboard-saved-resumes">
+            <section className="dashboard-saved-resumes" id="saved-resumes">
               <div className="saved-resumes-heading">
                 <div>
                   <span className="saved-resumes-eyebrow">
@@ -562,7 +805,7 @@ function Dashboard() {
                     a copy in your CareerForge account.
                   </p>
                   <Link to="/resume-builder">
-                    Create Your First Resume →
+                    Create Your First Resume â†’
                   </Link>
                 </div>
               )}
@@ -605,7 +848,7 @@ function Dashboard() {
                             })
                           }
                         >
-                          Open Resume →
+                          Open Resume â†’
                         </button>
 
                         <button
@@ -632,3 +875,6 @@ function Dashboard() {
 }
 
 export default Dashboard
+
+
+

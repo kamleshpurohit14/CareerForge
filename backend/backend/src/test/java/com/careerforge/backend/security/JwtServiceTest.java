@@ -1,11 +1,12 @@
+
 package com.careerforge.backend.security;
 
+import com.careerforge.backend.config.JwtProperties;
 import io.jsonwebtoken.ExpiredJwtException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -20,15 +21,13 @@ class JwtServiceTest {
 
     @BeforeEach
     void setUp() {
-        jwtService = new JwtService();
 
-        ReflectionTestUtils.setField(
-                jwtService, "secretKey", TEST_SECRET
-        );
+        JwtProperties jwtProperties = new JwtProperties();
 
-        ReflectionTestUtils.setField(
-                jwtService, "jwtExpiration", 86400000L
-        );
+        jwtProperties.setSecret(TEST_SECRET);
+        jwtProperties.setExpiration(86400000L);
+
+        jwtService = new JwtService(jwtProperties);
 
         userDetails = User.withUsername("student@example.com")
                 .password("password")
@@ -38,6 +37,7 @@ class JwtServiceTest {
 
     @Test
     void shouldGenerateTokenSuccessfully() {
+
         String token = jwtService.generateToken(userDetails);
 
         assertNotNull(token);
@@ -46,6 +46,7 @@ class JwtServiceTest {
 
     @Test
     void shouldExtractCorrectUsername() {
+
         String token = jwtService.generateToken(userDetails);
 
         String username = jwtService.extractUsername(token);
@@ -55,6 +56,7 @@ class JwtServiceTest {
 
     @Test
     void shouldValidateCorrectToken() {
+
         String token = jwtService.generateToken(userDetails);
 
         assertTrue(jwtService.isTokenValid(token, userDetails));
@@ -62,6 +64,7 @@ class JwtServiceTest {
 
     @Test
     void shouldRejectTokenForDifferentUsername() {
+
         String token = jwtService.generateToken(userDetails);
 
         UserDetails anotherUser =
@@ -75,15 +78,20 @@ class JwtServiceTest {
 
     @Test
     void shouldRejectExpiredToken() {
-        ReflectionTestUtils.setField(
-                jwtService, "jwtExpiration", -1000L
-        );
 
-        String token = jwtService.generateToken(userDetails);
+        JwtProperties expiredProperties = new JwtProperties();
+
+        expiredProperties.setSecret(TEST_SECRET);
+        expiredProperties.setExpiration(-1000L);
+
+        JwtService expiredJwtService =
+                new JwtService(expiredProperties);
+
+        String token = expiredJwtService.generateToken(userDetails);
 
         assertThrows(
                 ExpiredJwtException.class,
-                () -> jwtService.extractUsername(token)
+                () -> expiredJwtService.extractUsername(token)
         );
     }
 }

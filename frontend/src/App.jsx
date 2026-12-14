@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard'
 import Profile from './pages/Profile'
 import Assessment from './pages/Assessment'
 import AIGuidance from './pages/AIGuidance'
+import AIGuidancePreview from './pages/AIGuidancePreview'
 import ResumeBuilder from './pages/ResumeBuilder'
 import ProtectedRoute from './components/ProtectedRoute'
 import './App.css'
@@ -76,6 +77,14 @@ function App() {
       {/* =========================
           RESUME BUILDER
           ========================= */}
+      <Route
+        path="/ai-guidance/:reportId"
+        element={
+          <ProtectedRoute>
+            <AIGuidancePreview />
+          </ProtectedRoute>
+        }
+      />
 
       <Route
         path="/resume-builder"
@@ -100,3 +109,4 @@ function App() {
 }
 
 export default App
+

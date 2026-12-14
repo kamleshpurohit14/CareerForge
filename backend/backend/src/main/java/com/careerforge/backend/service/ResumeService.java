@@ -118,9 +118,7 @@ public class ResumeService {
         Student student = user.getStudent();
 
         if (student == null) {
-            throw new IllegalStateException(
-                    "Student profile not found. Please complete your profile first."
-            );
+            return List.of();
         }
 
         return resumeRepository.findByStudentId(student.getId())

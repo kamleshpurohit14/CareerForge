@@ -3,10 +3,13 @@ package com.careerforge.backend.service;
 
 import com.careerforge.backend.dto.ResumeSummaryRequest;
 import com.careerforge.backend.dto.ProjectDescriptionRequest;
+import com.careerforge.backend.dto.AICareerGuidanceResponse;
 import com.careerforge.backend.entity.CareerAssessment;
 import com.careerforge.backend.entity.Project;
 import com.careerforge.backend.entity.Skill;
 import com.careerforge.backend.entity.Student;
+import com.careerforge.backend.entity.AICareerGuidance;
+import com.careerforge.backend.repository.AICareerGuidanceRepository;
 import com.google.genai.Client;
 import com.google.genai.types.GenerateContentResponse;
 import org.springframework.stereotype.Service;
@@ -16,15 +19,18 @@ public class AIService {
 
     private final Client geminiClient;
     private final StudentService studentService;
+    private final AICareerGuidanceRepository aiCareerGuidanceRepository;
 
     private static final int MAX_RETRIES = 3;
     private static final long INITIAL_RETRY_DELAY_MS = 1000;
 
     public AIService(
             Client geminiClient,
-            StudentService studentService) {
+            StudentService studentService,
+            AICareerGuidanceRepository aiCareerGuidanceRepository) {
         this.geminiClient = geminiClient;
         this.studentService = studentService;
+        this.aiCareerGuidanceRepository = aiCareerGuidanceRepository;
     }
 
     // Existing AI Career Guidance
@@ -184,9 +190,33 @@ public class AIService {
             return "No AI response generated.";
         }
 
+        // Save successful AI guidance in database
+        AICareerGuidance guidance = new AICareerGuidance();
+        guidance.setStudent(student);
+        guidance.setGuidanceText(responseText.trim());
+
+        aiCareerGuidanceRepository.save(guidance);
+
         return responseText;
     }
 
+    // Retrieve previously saved AI Career Guidance reports
+    public java.util.List<AICareerGuidanceResponse> getCareerGuidanceHistory(
+            Long studentId) {
+
+        // Verify that the student exists
+        studentService.getStudentById(studentId);
+
+        return aiCareerGuidanceRepository
+                .findByStudent_IdOrderByCreatedAtDesc(studentId)
+                .stream()
+                .map(guidance -> new AICareerGuidanceResponse(
+                        guidance.getId(),
+                        guidance.getGuidanceText(),
+                        guidance.getCreatedAt()
+                ))
+                .toList();
+    }
     // AI Resume Summary Generator with temporary-error retries
     public String generateResumeSummary(ResumeSummaryRequest request) {
 

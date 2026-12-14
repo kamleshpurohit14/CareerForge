@@ -79,3 +79,10 @@ careerforge_imp.txt
 
 # SEO backup files
 *.seo-backup
+
+# Local backups and SQL dumps
+*.before-*
+*-backup*
+*.backup.*
+*.sql
+/src/

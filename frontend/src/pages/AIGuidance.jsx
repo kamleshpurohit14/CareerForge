@@ -1,6 +1,9 @@
-import { Link, useNavigate } from 'react-router-dom'
+﻿import { Link, useNavigate } from 'react-router-dom'
+import './AIGuidance.css';
 import { useEffect, useState } from 'react'
+import './AIGuidance.css';
 import { api } from '../services/api'
+import './AIGuidance.css';
 
 function AIGuidance() {
   const navigate = useNavigate()
@@ -14,6 +17,8 @@ function AIGuidance() {
   const [aiResponse, setAiResponse] = useState('')
   const [aiLoading, setAiLoading] = useState(false)
   const [aiError, setAiError] = useState('')
+  const [guidanceHistory, setGuidanceHistory] = useState([])
+  const [selectedGuidanceId, setSelectedGuidanceId] = useState(null)
 
   useEffect(() => {
     const loadStudent = async () => {
@@ -24,26 +29,52 @@ function AIGuidance() {
 
       try {
         const studentData = await api.getStudentByEmail(email)
-
         setStudent(studentData)
 
-        // Generate initial AI guidance
         setAiLoading(true)
         setAiError('')
 
+        // First, check previously saved reports.
+        try {
+          const history = await api.getAIGuidanceHistory(studentData.id)
+
+          setGuidanceHistory(history)
+
+          if (history.length > 0) {
+            setAiResponse(history[0].guidanceText)
+            setSelectedGuidanceId(history[0].id)
+            return
+          }
+        } catch (historyError) {
+          setAiError('Unable to load saved AI guidance history. Please try again.')
+          return
+        }
+
+        // Generate new guidance only if no saved report exists.
         try {
           const guidance = await api.getAIGuidance(studentData.id)
           setAiResponse(guidance)
+
+          // Load the newly saved report from the database.
+          try {
+            const updatedHistory = await api.getAIGuidanceHistory(studentData.id)
+            setGuidanceHistory(updatedHistory)
+
+            if (updatedHistory.length > 0) {
+              setSelectedGuidanceId(updatedHistory[0].id)
+            }
+          } catch (historyError) {
+            // Keep the generated guidance visible.
+          }
         } catch (err) {
           setAiError(
             err.message || 'Failed to generate AI career guidance'
           )
-        } finally {
-          setAiLoading(false)
         }
       } catch (err) {
         setError(err.message || 'Failed to load career profile')
       } finally {
+        setAiLoading(false)
         setLoading(false)
       }
     }
@@ -65,8 +96,15 @@ function AIGuidance() {
       setAiError('')
 
       const guidance = await api.getAIGuidance(student.id)
-
       setAiResponse(guidance)
+
+      // Reload saved reports after successful generation.
+      const updatedHistory = await api.getAIGuidanceHistory(student.id)
+      setGuidanceHistory(updatedHistory)
+
+      if (updatedHistory.length > 0) {
+        setSelectedGuidanceId(updatedHistory[0].id)
+      }
     } catch (err) {
       setAiError(
         err.message || 'Failed to refresh AI career guidance'
@@ -75,7 +113,6 @@ function AIGuidance() {
       setAiLoading(false)
     }
   }
-
   /* =========================
      STUDENT DATA
      ========================= */
@@ -258,7 +295,7 @@ function AIGuidance() {
               to="/dashboard"
               className="ai-guidance-back"
             >
-              ← Back to Dashboard
+              {"\u2190"}
             </Link>
 
           </div>
@@ -309,7 +346,7 @@ function AIGuidance() {
           </span>
 
           <h1>
-            Hey {studentName} 👋
+            Hey {studentName} {"\u{1F44B}"}
           </h1>
 
           <p>
@@ -331,7 +368,7 @@ function AIGuidance() {
           <article className="ai-guidance-card ai-career-direction">
 
             <div className="ai-career-icon">
-              ✦
+              {"\u2726"}
             </div>
 
             <span className="ai-guidance-card-label">
@@ -496,7 +533,7 @@ function AIGuidance() {
           <div className="ai-analysis-heading">
 
             <div className="ai-analysis-icon">
-              ✦
+              {"\u2726"}
             </div>
 
             <div>
@@ -519,41 +556,122 @@ function AIGuidance() {
 
           <div className="ai-analysis-section">
 
-            <h3>
-              Gemini Career Insight
-            </h3>
+            <h3>Gemini Career Insight</h3>
 
             {aiLoading && (
-              <p>
-                Gemini is analyzing your career profile...
-              </p>
+              <p>Gemini is analyzing your career profile...</p>
             )}
 
-            {!aiLoading && aiError && (
-              <p>
-                {aiError}
-              </p>
-            )}
-
-            {!aiLoading && !aiError && aiResponse && (
-              <div
-                style={{
-                  whiteSpace: 'pre-wrap',
-                  lineHeight: '1.7'
-                }}
-              >
+            {aiResponse && (
+              <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.7' }}>
                 {aiResponse}
               </div>
             )}
 
+            {!aiLoading && aiError && !aiResponse && (
+              <div className="ai-motivation-fallback">
+
+                <div className="motivation-eyebrow">A LITTLE MOTIVATION</div>
+
+                <h2>Every expert was once a beginner.</h2>
+
+                <p>
+                  Every journey starts with a single step. Every skill takes practice. Every dream takes determination.
+                </p>
+
+                <h3>Remember This:</h3>
+
+                <p>
+                  Every successful developer was once a beginner who didn't know where to start.
+                </p>
+
+                <p>
+                  Every big achievement began with a small step. Every expert made mistakes, and every success story had moments of doubt.
+                </p>
+
+                <h3>
+                  You don't need to have everything figured out today. You just need the courage to keep moving forward.
+                </h3>
+
+                <h3>Your Growth Journey {"\u{1F680}"}</h3>
+
+                <p>Every small step takes you closer to your goals.</p>
+
+                <div className="motivation-growth-graph" aria-label="Illustrative upward growth graph">
+                  <svg viewBox="0 0 600 180" role="img" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="growthFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.35" />
+                        <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.02" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M20 155 L120 135 L220 118 L320 88 L420 65 L570 15 L570 165 L20 165 Z" fill="url(#growthFill)" />
+                    <path d="M20 155 L120 135 L220 118 L320 88 L420 65 L570 15" fill="none" stroke="#38bdf8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M548 17 L570 15 L564 38" fill="none" stroke="#38bdf8" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+                    {[20,120,220,320,420,570].map((x, i) => (
+                      <circle key={x} cx={x} cy={[155,135,118,88,65,15][i]} r="5" fill="#38bdf8" />
+                    ))}
+                  </svg>
+                </div>
+
+                <h3>Keep learning, keep building, and keep moving forward.</h3>
+
+                <p>
+                  Your next opportunity starts with what you do today. Don't compare your beginning with someone else's success. Focus on your progress, trust your journey, and never stop improving.
+                </p>
+
+                <h2>Dream Big. Learn Daily. Build Fearlessly. {"\u{1F680}"}</h2>
+
+                <p>
+                  Your journey is unique. Your progress matters. And your future is still yours to create.
+                </p>
+
+                <h3>
+                  Don't wait for the perfect opportunity. Build yourself into the opportunity.
+                </h3>
+
+                <small className="motivation-ai-notice">
+                  AI insights are temporarily unavailable. Your profile and saved progress are safe. Please try again shortly.
+                </small>
+
+              </div>
+            )}
+
             {!aiLoading && !aiError && !aiResponse && (
-              <p>
-                No AI guidance generated yet.
-              </p>
+              <p>No AI guidance generated yet.</p>
+            )}
+
+            {guidanceHistory.length > 0 && (
+              <div className="ai-guidance-history">
+                <h3>Previous Guidance Reports</h3>
+
+                <div className="ai-history-list">
+                  {guidanceHistory.map((report) => (
+                    <button
+                      key={report.id}
+                      type="button"
+                      className={`ai-history-item ${
+                        selectedGuidanceId === report.id ? 'active' : ''
+                      }`}
+                      disabled={aiLoading}
+                      onClick={() => {
+                        navigate(`/ai-guidance/${report.id}`)
+                      }}
+                    >
+                      <span>Career Guidance Report</span>
+                      <span className="ai-history-view-label">
+                        View Report →
+                      </span>
+                      <small>
+                        {new Date(report.createdAt).toLocaleString()}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
 
           </div>
-
 
           {/* =========================
               PROFILE BASED ANALYSIS
@@ -674,7 +792,7 @@ function AIGuidance() {
                 </strong>
 
                 <span className="ai-roadmap-arrow">
-                  →
+                  {"\u2192"}
                 </span>
 
               </div>
@@ -691,7 +809,7 @@ function AIGuidance() {
                 </strong>
 
                 <span className="ai-roadmap-arrow">
-                  →
+                  {"\u2192"}
                 </span>
 
               </div>
@@ -708,7 +826,7 @@ function AIGuidance() {
                 </strong>
 
                 <span className="ai-roadmap-arrow">
-                  →
+                  {"\u2192"}
                 </span>
 
               </div>
@@ -761,7 +879,7 @@ function AIGuidance() {
           to="/dashboard"
           className="ai-guidance-back"
         >
-          ← Back to Dashboard
+          {"\u2190"}
         </Link>
 
       </section>
@@ -771,3 +889,8 @@ function AIGuidance() {
 }
 
 export default AIGuidance
+
+
+
+
+

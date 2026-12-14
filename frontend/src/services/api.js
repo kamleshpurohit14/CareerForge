@@ -1,4 +1,4 @@
-
+﻿
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
 
 export const api = {
@@ -807,13 +807,33 @@ export const api = {
 
     if (!response.ok) {
       throw new Error(
-        data || 'Failed to fetch AI guidance'
+        'AI guidance is temporarily unavailable. Please try again shortly.'
       )
     }
 
     return data
   },
 
+  // Retrieve saved AI Career Guidance history
+  getAIGuidanceHistory: async (studentId) => {
+    const token = localStorage.getItem('token')
+
+    const response = await fetch(
+      `${API_BASE_URL}/ai/${studentId}/history`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Failed to load saved AI guidance history.')
+    }
+
+    return await response.json()
+  },
   // AI Resume Summary Generator
   generateResumeSummary: async (resumeData) => {
     const token = localStorage.getItem('token')

@@ -3,6 +3,7 @@ package com.careerforge.backend.controller;
 
 import com.careerforge.backend.dto.ResumeSummaryRequest;
 import com.careerforge.backend.dto.ProjectDescriptionRequest;
+import com.careerforge.backend.dto.AICareerGuidanceResponse;
 import com.careerforge.backend.service.AIService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +29,15 @@ public class AIController {
         return ResponseEntity.ok(response);
     }
 
+    // Retrieve saved AI Career Guidance history
+    @GetMapping("/{studentId}/history")
+    public ResponseEntity<java.util.List<AICareerGuidanceResponse>> getCareerGuidanceHistory(
+            @PathVariable Long studentId) {
+
+        return ResponseEntity.ok(
+                aiService.getCareerGuidanceHistory(studentId)
+        );
+    }
     // Existing AI Resume Summary API — kept unchanged
     @PostMapping("/resume-summary")
     public ResponseEntity<String> generateResumeSummary(
